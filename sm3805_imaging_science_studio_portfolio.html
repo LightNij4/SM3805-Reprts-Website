@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SM3805 Imaging Science Studio — JIANG Nijia (57125655)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      background-color: #06070a;
+      color: #e5e7eb;
+    }
+
+    body {
+      background-color: #06070a;
+      overflow-x: hidden;
+    }
+
+    @keyframes driftSlow {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(26px, -20px) scale(1.05); }
+    }
+
+    @keyframes driftReverse {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(-22px, 24px) scale(0.96); }
+    }
+
+    .orb-indigo {
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.13) 0%, rgba(99, 102, 241, 0) 70%);
+      animation: driftSlow 20s ease-in-out infinite;
+    }
+
+    .orb-slate {
+      background: radial-gradient(circle, rgba(148, 163, 184, 0.11) 0%, rgba(148, 163, 184, 0) 70%);
+      animation: driftReverse 24s ease-in-out infinite;
+    }
+
+    .film-grain {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+
+    .gallery-card {
+      background: linear-gradient(155deg, rgba(16, 19, 27, 0.72), rgba(9, 11, 16, 0.88));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.35s ease,
+                  box-shadow 0.35s ease;
+    }
+
+    .gallery-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(226, 232, 240, 0.28);
+      box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.85),
+                  0 0 0 1px rgba(165, 180, 252, 0.12) inset;
+    }
+
+    @keyframes modalReveal {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .animate-modal {
+      animation: modalReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #06070a; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+  </style>
+</head>
+<body class="font-sans antialiased text-slate-200 selection:bg-indigo-400/30 selection:text-indigo-100 min-h-screen relative">
+  <!-- Ambient Background & Film Grain -->
+  <div class="fixed -top-48 -left-40 w-[620px] h-[620px] orb-indigo pointer-events-none z-0"></div>
+  <div class="fixed top-1/3 -right-52 w-[660px] h-[660px] orb-slate pointer-events-none z-0"></div>
+  <div class="fixed inset-0 film-grain pointer-events-none z-0"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pb-24">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 -mx-5 sm:-mx-8 lg:-mx-10 px-5 sm:px-8 lg:px-10 py-4 backdrop-blur-xl bg-[#06070a]/75 border-b border-white/[0.08]">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <a href="#top" class="font-mono text-[11px] sm:text-xs tracking-[0.22em] uppercase text-slate-200 flex items-center gap-2.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-indigo-300 shadow-[0_0_10px_rgba(165,180,252,0.85)]"></span>
+          SM3805 <span class="text-slate-600">/</span> IMAGING SCIENCE
+        </a>
+
+        <div class="hidden lg:flex items-center gap-1" id="headerIndexLinks"></div>
+
+        <div class="flex items-center gap-2.5">
+          <span class="hidden sm:inline-block font-mono text-[10px] tracking-[0.14em] uppercase text-slate-400">
+            JIANG NIJIA · 57125655
+          </span>
+          <button
+            id="sourceModeBtn"
+            onclick="toggleSourceMode()"
+            class="font-mono text-[10px] tracking-[0.14em] uppercase px-3 py-1.5 rounded-full border border-white/15 bg-white/[0.04] text-slate-200 hover:border-indigo-300/60 hover:bg-indigo-400/10 transition cursor-pointer"
+          >
+            Source: images/
+          </button>
+          <button
+            onclick="openGuideModal()"
+            class="font-mono text-[10px] tracking-[0.12em] uppercase px-2.5 py-1.5 rounded-full border border-white/10 text-slate-400 hover:text-white hover:border-white/25 transition cursor-pointer"
+          >
+            ? Guide
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Editorial Hero -->
+    <section id="top" class="pt-16 sm:pt-24 pb-12 sm:pb-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
+        <div class="lg:col-span-8">
+          <div class="font-mono text-[11px] tracking-[0.26em] uppercase text-indigo-200/80 mb-5">
+            CityU School of Creative Media · SM3805
+          </div>
+          <h1 class="font-serif text-5xl sm:text-6xl lg:text-7xl font-medium tracking-tight text-white leading-[1.03]">
+            Imaging Science<br />
+            <span class="italic font-normal text-slate-300">Studio Reports</span>
+          </h1>
+          <p class="mt-6 text-slate-400 text-sm sm:text-base leading-relaxed max-w-2xl font-light">
+            Six studio experiments on optics, polarization, exposure, stroboscopic motion, slit-scan buffers, and barrier grid animation.
+          </p>
+        </div>
+
+        <div class="lg:col-span-4 flex lg:justify-end font-mono text-xs text-slate-400">
+          <div class="rounded-xl border border-white/[0.08] bg-white/[0.02] px-5 py-4 w-full sm:w-auto lg:w-64 backdrop-blur-md">
+            <div class="flex justify-between py-1 border-b border-white/[0.06]">
+              <span class="text-slate-500">AUTHOR</span>
+              <span class="text-slate-200">JIANG Nijia</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-white/[0.06]">
+              <span class="text-slate-500">STUDENT ID</span>
+              <span class="text-slate-200">57125655</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-500">REPORTS</span>
+              <span class="text-indigo-200">01 — 06</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <nav aria-label="Report filter" class="mt-12 flex flex-wrap items-center gap-2 border-y border-white/[0.08] py-3.5">
+        <button
+          data-filter="all"
+          onclick="filterGrid('all')"
+          class="filter-btn font-mono text-[11px] tracking-widest uppercase px-3.5 py-1.5 rounded-full border border-indigo-300/40 bg-indigo-400/10 text-indigo-100 transition cursor-pointer"
+        >
+          All 06
+        </button>
+        <div id="filterButtons" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="ml-auto hidden md:flex items-center gap-3 font-mono text-[10px] tracking-widest uppercase text-slate-500">
+          <span>← / → navigate</span>
+          <span class="text-slate-700">·</span>
+          <span>ESC close</span>
+        </div>
+      </nav>
+    </section>
+
+    <!-- Asymmetric Gallery Grid -->
+    <main>
+      <div id="reportsGrid" class="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-24 pt-8 border-t border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-[11px] text-slate-500">
+      <div>SM3805 Imaging Science Studio · JIANG Nijia (57125655)</div>
+      <div class="flex items-center gap-4">
+        <a
+          href="https://drive.google.com/drive/folders/1NCcs8QTNOCdKDDBFm0M_CLaEdU3b12A3?usp=sharing"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-slate-400 hover:text-indigo-200 transition underline underline-offset-4 decoration-white/20"
+        >
+          Google Drive Archive ↗
+        </a>
+        <button
+          onclick="openGuideModal()"
+          class="text-slate-400 hover:text-indigo-200 transition cursor-pointer underline underline-offset-4 decoration-white/20"
+        >
+          GitHub Pages images/ note
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Focused Report Reader Modal -->
+  <div
+    id="readerModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-lg"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="readerTitle"
+  >
+    <div
+      class="animate-modal w-full max-w-5xl max-h-[92vh] rounded-2xl border border-white/[0.12] bg-[#0a0c12]/95 shadow-2xl flex flex-col overflow-hidden"
+      onclick="event.stopPropagation()"
+    >
+      <div class="px-5 sm:px-8 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4 bg-[#0d1018]/90">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="readerIndex" class="font-mono text-xs px-2.5 py-1 rounded-full bg-indigo-400/10 border border-indigo-300/30 text-indigo-200 shrink-0">
+            01
+          </span>
+          <h2 id="readerTitle" class="font-serif text-xl sm:text-2xl font-medium text-white truncate leading-tight">
+            Report Title
+          </h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            onclick="navigateReport(-1)"
+            class="font-mono text-[11px] px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.03] text-slate-300 hover:border-indigo-300/50 hover:text-white transition cursor-pointer"
+          >
+            ← Prev
+          </button>
+          <button
+            onclick="navigateReport(1)"
+            class="font-mono text-[11px] px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.03] text-slate-300 hover:border-indigo-300/50 hover:text-white transition cursor-pointer"
+          >
+            Next →
+          </button>
+          <button
+            onclick="closeReader()"
+            class="ml-1 w-8 h-8 rounded-full border border-white/10 bg-white/[0.03] text-slate-400 hover:text-white hover:border-white/30 transition flex items-center justify-center cursor-pointer"
+            aria-label="Close reader"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div id="readerBody" class="overflow-y-auto px-5 sm:px-10 py-8 space-y-10"></div>
+
+      <div class="px-5 sm:px-8 py-3 border-t border-white/[0.08] bg-[#0d1018]/90 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-widest uppercase text-slate-500">
+        <span id="readerMeta">REPORT 01 / 06</span>
+        <span>Click any frame to open Lightbox</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Lightbox -->
+  <div
+    id="lightboxModal"
+    class="fixed inset-0 z-[70] hidden items-center justify-center p-4 sm:p-10 bg-black/92 backdrop-blur-xl"
+    onclick="closeLightbox()"
+  >
+    <button
+      onclick="closeLightbox()"
+      class="absolute top-5 right-5 w-10 h-10 rounded-full border border-white/20 bg-white/5 text-white hover:bg-white/15 transition flex items-center justify-center cursor-pointer"
+      aria-label="Close lightbox"
+    >
+      ✕
+    </button>
+    <figure class="max-w-5xl max-h-[88vh] flex flex-col items-center gap-4" onclick="event.stopPropagation()">
+      <img
+        id="lightboxImg"
+        src=""
+        alt=""
+        class="max-w-full max-h-[78vh] object-contain rounded-lg border border-white/10 shadow-2xl"
+      />
+      <figcaption id="lightboxCaption" class="font-mono text-xs text-slate-300 tracking-wide text-center"></figcaption>
+    </figure>
+  </div>
+
+  <!-- GitHub Pages & Sharing Permissions Guide Modal -->
+  <div
+    id="guideModal"
+    class="fixed inset-0 z-[65] hidden items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md"
+    onclick="closeGuideModal()"
+  >
+    <div
+      class="animate-modal w-full max-w-2xl rounded-2xl border border-white/[0.12] bg-[#0b0d13] p-6 sm:p-8 shadow-2xl space-y-5"
+      onclick="event.stopPropagation()"
+    >
+      <div class="flex items-center justify-between border-b border-white/[0.08] pb-4">
+        <h3 class="font-serif text-2xl text-white">GitHub Pages images/ &amp; Drive Notes</h3>
+        <button onclick="closeGuideModal()" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        Place the <code class="font-mono text-xs text-indigo-200 bg-white/5 px-1.5 py-0.5 rounded">images/</code> folder next to <code class="font-mono text-xs text-indigo-200 bg-white/5 px-1.5 py-0.5 rounded">index.html</code> and keep exact filename casing (<code class="font-mono text-xs text-indigo-200 bg-white/5 px-1.5 py-0.5 rounded">.JPG</code>, <code class="font-mono text-xs text-indigo-200 bg-white/5 px-1.5 py-0.5 rounded">.jpg</code>, <code class="font-mono text-xs text-indigo-200 bg-white/5 px-1.5 py-0.5 rounded">.png</code>, <code class="font-mono text-xs text-indigo-200 bg-white/5 px-1.5 py-0.5 rounded">.gif</code>). Make sure the Google Drive folder is shared as "Anyone with the link can view" if you toggle the Drive view/fallback mode.
+      </p>
+      <pre class="rounded-xl border border-white/[0.08] bg-[#06070a] p-4 font-mono text-xs text-slate-300 overflow-x-auto leading-relaxed"><code>repo-root/
+├── index.html
+└── images/
+    ├── report1-1.jpg, report1-2.png, report1-3.jpg
+    ├── report2-1.jpg, report2-2.jpg, report2-3.jpg
+    ├── report3-1.JPG, report3-2.JPG, report3-3.JPG
+    ├── report4-1.JPG, report4-2.jpg, report4-3.jpg
+    ├── report5-1.png, report5-2.jpg, report5-3.jpg
+    └── report6-1.gif, report6-2.png, report6-3.png</code></pre>
+      <div class="flex items-center justify-between pt-2">
+        <a
+          href="https://drive.google.com/drive/folders/1NCcs8QTNOCdKDDBFm0M_CLaEdU3b12A3?usp=sharing"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-mono text-xs text-indigo-200 underline underline-offset-4"
+        >
+          Open Drive Folder ↗
+        </a>
+        <button
+          onclick="closeGuideModal()"
+          class="font-mono text-xs uppercase tracking-wider px-4 py-2 rounded-full border border-indigo-300/40 bg-indigo-400/10 text-indigo-100 hover:bg-indigo-400/20 transition cursor-pointer"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div
+    id="toast"
+    class="fixed bottom-6 right-6 z-[80] hidden font-mono text-xs px-4 py-2.5 rounded-full border border-indigo-300/35 bg-[#0c0f17]/95 text-indigo-100 shadow-xl"
+  ></div>
+
+  <script>
+    const DRIVE_FOLDER_URL = 'https://drive.google.com/drive/folders/1NCcs8QTNOCdKDDBFm0M_CLaEdU3b12A3?usp=sharing';
+
+    let sourceMode = 'images'; // 'images' | 'drive'
+    let currentReportIndex = 0;
+    let activeFilter = 'all';
+
+    const reports = [
+      {
+        id: 1,
+        num: '01',
+        title: 'Camera Obscura',
+        subtitle: 'Nested Paper Boxes, Tracing Screen & Pinhole Theater',
+        tags: ['Optics', 'Physical Build', 'Projection'],
+        gridSpan: 'md:col-span-7',
+        slots: [
+          { src: 'images/report1-1.jpg', caption: 'Nested paper box camera obscura build' },
+          { src: 'images/report1-2.png', caption: 'Inverted real-time projection on tracing paper' },
+          { src: 'images/report1-3.jpg', caption: 'Pinhole theater and TV reference frames' }
+        ],
+        sections: {
+          outcomes:
+            'I built a sliding camera obscura from two nested black paper boxes with a magnifying lens on the outer box and tracing paper on the inner screen. Inspired by the Exploratorium Personal Pinhole Theater and Jimi ni Sugoi! Kōetsu Girl, I also tested a smartphone screen inside.',
+          reflection:
+            'A single box felt cleaner as a mini viewer, while nesting two boxes lowered clarity. Phone screens are dimmer than outdoor sunlight, so removing the lens broke the scale effect.',
+          development:
+            'Use a larger cardboard or room-scale enclosure with a bigger lens for narrative memory works.',
+          research: [
+            { label: 'Exploratorium — Personal Pinhole Theater', url: 'https://www.exploratorium.edu/snacks/personal-pinhole-theater' },
+            { label: 'Jimi ni Sugoi! Kōetsu Girl (2016)', url: null }
+          ]
+        }
+      },
+      {
+        id: 2,
+        num: '02',
+        title: 'Polarization',
+        subtitle: 'Birefringence & Layered Floral Collage',
+        tags: ['Polarization', 'Plastic Film', 'Color Shift'],
+        gridSpan: 'md:col-span-5',
+        slots: [
+          { src: 'images/report2-1.jpg', caption: 'Layered flower tested on an iPad screen' },
+          { src: 'images/report2-2.jpg', caption: 'Angle and brightness shifts on a laptop display' },
+          { src: 'images/report2-3.jpg', caption: 'Comparison across 90° and 180° lighting angles' }
+        ],
+        sections: {
+          outcomes:
+            'I cut black and transparent plastic sheets into petals and tested them over iPad and laptop screens. Rotating, flipping, or changing screen angles shifted the birefringent colors noticeably.',
+          reflection:
+            'Turning hidden film stress into shifting color made a static collage feel alive. Relying on tablets ties the piece to screens, so it needs an independent light source.',
+          development:
+            'Build a standalone lightbox with a rotatable analyzer (such as dismantled 3D glasses) for viewers to twist.',
+          research: [
+            { label: 'Exploratorium — Polarized Light Mosaic', url: 'https://www.exploratorium.edu/snacks/polarized-light-mosaic' },
+            { label: 'Polage Art — Austine Wood Comarow', url: 'https://www.austine.com/medium' },
+            { label: 'Birefringence', url: 'https://en.wikipedia.org/wiki/Birefringence' }
+          ]
+        }
+      },
+      {
+        id: 3,
+        num: '03',
+        title: 'Experimental Photography',
+        subtitle: 'Bulb Exposure & Foil Pinhole Masks',
+        tags: ['Canon EOS R5', 'Pinhole', 'Bulb Mode'],
+        gridSpan: 'md:col-span-5',
+        slots: [
+          { src: 'images/report3-1.JPG', caption: 'Aperture and Bulb exposure brightness test' },
+          { src: 'images/report3-2.JPG', caption: 'Aluminum foil pinhole mask capture' },
+          { src: 'images/report3-3.JPG', caption: 'Multi-hole overlap and inverted cut shapes' }
+        ],
+        sections: {
+          outcomes:
+            'On a Canon EOS R5 in Bulb mode, longer exposures brightened the frame and wider apertures needed less time. Poking one tiny hole in foil gave a clear shot; two or three holes overlapped, and heart or cat cutouts came out inverted.',
+          reflection:
+            'Rays crossing at the pinhole flipped the shapes. Working without autofocus or glass forced physical light control, where soft blur and flaws still carried mood.',
+          development:
+            'Cut tighter foil patterns, shoot in varied rooms, and combine masks with light painting.',
+          research: [
+            { label: 'ONDU Pinhole Cameras', url: null },
+            { label: 'Abelardo Morell — Camera Obscura', url: null }
+          ]
+        }
+      },
+      {
+        id: 4,
+        num: '04',
+        title: 'Stroboscopic Effect',
+        subtitle: 'Flash Sampling, Pixelstick & Turntable Loops',
+        tags: ['Strobe', 'Pixelstick', 'Turntable'],
+        gridSpan: 'md:col-span-7',
+        slots: [
+          { src: 'images/report4-1.JPG', caption: 'Multi-flash motion trail and light painting' },
+          { src: 'images/report4-2.jpg', caption: 'Pixelstick LED wand image captures' },
+          { src: 'images/report4-3.jpg', caption: 'Turntable animation setup (N = p × 60 / F)' }
+        ],
+        sections: {
+          outcomes:
+            'I tested strobe motion trails, frozen water drops, flashlight drawing, Pixelstick wand sweeps, and printed turntable animations using N = p × 60 / F. Mismatched rates produced the wagon-wheel effect.',
+          reflection:
+            'Hand speed stretched or squeezed wand images, while matching frame rate to spin speed made the disk feel still. Sampling exposes how easily eyes misread motion.',
+          development:
+            'Design custom formula-based turntable discs and adapt trail capture for my FYP wall projection.',
+          research: [
+            { label: 'Étienne-Jules Marey — Chronophotography', url: null },
+            { label: 'Wagon-Wheel Effect', url: null },
+            { label: 'Golden Ratio Phyllotaxis', url: null }
+          ]
+        }
+      },
+      {
+        id: 5,
+        num: '05',
+        title: 'Slit-Scan Photography',
+        subtitle: 'Processing 4 Buffers & Cross-Platform Notes',
+        tags: ['Processing 4', 'Video', 'PGraphics'],
+        gridSpan: 'md:col-span-6',
+        slots: [
+          { src: 'images/report5-1.png', caption: 'Capture.list webcam feed check' },
+          { src: 'images/report5-2.jpg', caption: 'Fixed horizontal slit wave and streak output' },
+          { src: 'images/report5-3.jpg', caption: 'Mac console warnings and sketch window' }
+        ],
+        sections: {
+          outcomes:
+            'I verified the camera with Capture.list() and ran Example 5 using a fixed horizontal slit at height / 2 copied into a PGraphics buffer as currentY stepped down. Motion turned into waves and streaks.',
+          reflection:
+            'Windows was much more annoying because I had to build the PGraphics buffer myself. Next time, it is better to stick with the same setup as the teacher, then explore more complex images and effects.',
+          development:
+            'Compare a vertical slit at width / 2, test Movie playback from Example 6, and try richer graphic overlays.',
+          research: [
+            { label: 'Scanography & Strip Photos', url: null },
+            { label: 'Jacques Henri Lartigue & Beau Daignault', url: null },
+            { label: 'Golan Levin — Slit-Scan Catalogue', url: null }
+          ]
+        }
+      },
+      {
+        id: 6,
+        num: '06',
+        title: 'Barrier Grid Animation',
+        subtitle: '5-Frame Interlacing in Photoshop & Processing',
+        tags: ['Photoshop', 'Processing', 'Barrier Grid'],
+        gridSpan: 'md:col-span-6',
+        slots: [
+          { src: 'images/report6-1.gif', caption: 'Five extracted cockatoo frames (1.png – 5.png)' },
+          { src: 'images/report6-2.png', caption: 'Photoshop interlaced base without black bars' },
+          { src: 'images/report6-3.png', caption: 'Processing real-time barrier grid mask' }
+        ],
+        sections: {
+          outcomes:
+            'Using 5 cockatoo frames with slitWidth = 2 px and period = 10 px, I built an interlaced base in Photoshop and a sliding mouseX barrier mask in Processing.',
+          reflection:
+            'Tracking selections and hidden layers in Photoshop was slow at first, and thin slits left little margin for coding errors. Keeping the setup simple helped me finish.',
+          development:
+            'Print the interlaced sheet to test a physical barrier grid, add speed controls, and try multi-subject motion.',
+          research: [
+            { label: 'Moiré & Lenticular Prints', url: null },
+            { label: 'Eadweard Muybridge — Motion Frames', url: null },
+            { label: 'Parallax & Polarization Displays', url: null }
+          ]
+        },
+        codeTitle: 'BarrierGrid_5Frames.pde',
+        code: `int n = 5;
+int slitWidth = 2;
+int period = n * slitWidth; // 10 px
+int opaqueWidth = (n - 1) * slitWidth; // 8 px
+
+PImage[] frames = new PImage[n];
+PImage interlaced;
+
+void setup() {
+  size(673, 745);
+  for (int i = 0; i < n; i++) {
+    frames[i] = loadImage((i + 1) + ".png");
+    frames[i].resize(width, height);
+    frames[i].loadPixels();
+  }
+  interlaced = createImage(width, height, ARGB);
+  interlaced.loadPixels();
+  for (int x = 0; x < width; x++) {
+    int slot = (x / slitWidth) % n;
+    for (int y = 0; y < height; y++) {
+      int idx = y * width + x;
+      interlaced.pixels[idx] = frames[slot].pixels[idx];
+    }
+  }
+  interlaced.updatePixels();
+}
+
+void draw() {
+  background(255);
+  image(interlaced, 0, 0);
+  float shift = mouseX % period;
+  noStroke();
+  fill(0);
+  for (float x = shift - period; x < width + period; x += period) {
+    rect(x, 0, opaqueWidth, height);
+  }
+}
+
+void keyPressed() {
+  if (key == 's' || key == 'S') {
+    saveFrame("barrier-###.png");
+  }
+}`
+      }
+    ];
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function toggleSourceMode() {
+      sourceMode = sourceMode === 'images' ? 'drive' : 'images';
+      const btn = document.getElementById('sourceModeBtn');
+      btn.textContent = sourceMode === 'images' ? 'Source: images/' : 'Source: Drive Link';
+      showToast(
+        sourceMode === 'images'
+          ? 'Using relative images/ paths with Drive fallback'
+          : 'Drive fallback mode enabled (check folder sharing permissions)'
+      );
+      renderGrid();
+      if (!document.getElementById('readerModal').classList.contains('hidden')) {
+        renderReaderContent();
+      }
+    }
+
+    function getAssetUrl(slot) {
+      if (sourceMode === 'drive') {
+        return DRIVE_FOLDER_URL;
+      }
+      return slot.src;
+    }
+
+    function handleImageError(imgEl, caption) {
+      if (imgEl.dataset.fallbackApplied) return;
+      imgEl.dataset.fallbackApplied = '1';
+      const safeText = encodeURIComponent(caption || 'Missing image');
+      imgEl.src = `https://placehold.co/800x600/0b0e16/94a3b8?text=${safeText}`;
+    }
+
+    function openLightbox(src, caption) {
+      if (src === DRIVE_FOLDER_URL) {
+        window.open(DRIVE_FOLDER_URL, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxCaption').textContent = caption;
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openGuideModal() {
+      const modal = document.getElementById('guideModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGuideModal() {
+      const modal = document.getElementById('guideModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderNavigation() {
+      document.getElementById('headerIndexLinks').innerHTML = reports
+        .map(
+          (r, idx) => `
+          <button
+            onclick="openReport(${idx})"
+            class="font-mono text-[10px] px-2.5 py-1 rounded-full text-slate-400 hover:text-white hover:bg-white/[0.06] transition cursor-pointer"
+          >
+            ${r.num}
+          </button>
+        `
+        )
+        .join('');
+
+      document.getElementById('filterButtons').innerHTML = reports
+        .map(
+          (r) => `
+          <button
+            data-filter="${r.num}"
+            onclick="filterGrid('${r.num}')"
+            class="filter-btn font-mono text-[11px] px-3 py-1.5 rounded-full border border-white/[0.08] bg-white/[0.02] text-slate-400 hover:text-white hover:border-white/25 transition cursor-pointer"
+          >
+            ${r.num}
+          </button>
+        `
+        )
+        .join('');
+    }
+
+    function filterGrid(filter) {
+      activeFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        const isActive = btn.dataset.filter === filter;
+        btn.className = isActive
+          ? 'filter-btn font-mono text-[11px] tracking-widest uppercase px-3.5 py-1.5 rounded-full border border-indigo-300/40 bg-indigo-400/10 text-indigo-100 transition cursor-pointer'
+          : 'filter-btn font-mono text-[11px] px-3 py-1.5 rounded-full border border-white/[0.08] bg-white/[0.02] text-slate-400 hover:text-white hover:border-white/25 transition cursor-pointer';
+      });
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('reportsGrid');
+      const items = activeFilter === 'all' ? reports : reports.filter((r) => r.num === activeFilter);
+
+      grid.innerHTML = items
+        .map((r) => {
+          const originalIdx = reports.findIndex((item) => item.id === r.id);
+          const cover = r.slots[0];
+          const spanClass = activeFilter === 'all' ? r.gridSpan : 'md:col-span-12';
+          const coverSrc = sourceMode === 'images' ? cover.src : `https://placehold.co/1200x520/0c1018/cbd5e1?text=${encodeURIComponent('Drive Folder: ' + r.title)}`;
+
+          return `
+            <article
+              onclick="openReport(${originalIdx})"
+              class="gallery-card ${spanClass} rounded-2xl overflow-hidden cursor-pointer group flex flex-col justify-between"
+            >
+              <div class="h-44 w-full overflow-hidden border-b border-white/[0.06] relative bg-[#07090e]">
+                <img
+                  src="${coverSrc}"
+                  alt="${cover.caption}"
+                  onerror="handleImageError(this, '${r.num} ${r.title}')"
+                  class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-[1.03] transition duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#090b10] via-transparent to-transparent"></div>
+              </div>
+
+              <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="font-mono text-xs tracking-widest text-indigo-200/90">${r.num}</span>
+                    <span class="font-mono text-[10px] tracking-widest uppercase text-slate-500 group-hover:text-indigo-200 transition">READ ↗</span>
+                  </div>
+                  <h2 class="font-serif text-3xl font-medium text-white group-hover:text-indigo-100 transition leading-tight">
+                    ${r.title}
+                  </h2>
+                  <p class="mt-1.5 text-sm text-slate-400 font-light">${r.subtitle}</p>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-white/[0.06] flex flex-wrap gap-2">
+                  ${r.tags
+                    .map(
+                      (tag) =>
+                        `<span class="font-mono text-[10px] tracking-wider uppercase px-2.5 py-0.5 rounded-full border border-white/[0.08] bg-white/[0.02] text-slate-400">${tag}</span>`
+                    )
+                    .join('')}
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function renderReaderContent() {
+      const r = reports[currentReportIndex];
+      document.getElementById('readerIndex').textContent = r.num;
+      document.getElementById('readerTitle').textContent = r.title;
+      document.getElementById('readerMeta').textContent = `REPORT ${r.num} / 06 · ${r.subtitle}`;
+
+      const slotsHtml = r.slots
+        .map((slot) => {
+          const imgSrc = sourceMode === 'images' ? slot.src : `https://placehold.co/800x600/0b0e16/cbd5e1?text=${encodeURIComponent(slot.src)}`;
+          const clickAction =
+            sourceMode === 'images'
+              ? `openLightbox('${slot.src}', '${slot.caption.replace(/'/g, "\\'")}')`
+              : `window.open('${DRIVE_FOLDER_URL}', '_blank', 'noopener,noreferrer')`;
+
+          return `
+            <div
+              class="group relative rounded-xl border border-white/[0.1] bg-[#07090e] overflow-hidden aspect-[4/3] cursor-pointer"
+              onclick="${clickAction}"
+            >
+              <img
+                src="${imgSrc}"
+                alt="${slot.caption}"
+                onerror="handleImageError(this, '${slot.src}')"
+                class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300"
+              />
+              <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex items-end justify-between gap-2">
+                <span class="font-mono text-[10px] text-slate-200 leading-snug">${slot.caption}</span>
+                <span class="font-mono text-[9px] text-indigo-200 shrink-0">${sourceMode === 'images' ? 'ZOOM' : 'DRIVE ↗'}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      const linksHtml = r.sections.research
+        .map((item) =>
+          item.url
+            ? `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-mono text-[11px] px-3.5 py-1.5 rounded-full border border-indigo-300/30 bg-indigo-400/10 text-indigo-100 hover:bg-indigo-400/20 transition">${item.label} <span>↗</span></a>`
+            : `<span class="inline-flex items-center font-mono text-[11px] px-3.5 py-1.5 rounded-full border border-white/10 bg-white/[0.03] text-slate-300">${item.label}</span>`
+        )
+        .join('');
+
+      const codeHtml = r.code
+        ? `
+          <details class="group rounded-xl border border-white/10 bg-[#06070a] overflow-hidden mt-5">
+            <summary class="flex items-center justify-between px-4 py-3 cursor-pointer select-none bg-white/[0.03] hover:bg-white/[0.06] transition font-mono text-xs text-indigo-200">
+              <span>// ${r.codeTitle}</span>
+              <span class="text-slate-500 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <div class="relative border-t border-white/[0.08]">
+              <button
+                onclick="copyCodeSnippet(${currentReportIndex})"
+                class="absolute top-3 right-3 font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full border border-white/15 bg-black/70 text-slate-300 hover:border-indigo-300/50 hover:text-white transition cursor-pointer"
+              >
+                Copy
+              </button>
+              <pre class="p-5 overflow-x-auto font-mono text-xs leading-relaxed text-slate-300"><code>${r.code
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')}</code></pre>
+            </div>
+          </details>
+        `
+        : '';
+
+      document.getElementById('readerBody').innerHTML = `
+        <div class="border-b border-white/[0.08] pb-6">
+          <p class="font-serif italic text-xl text-indigo-200/85 mb-3">${r.subtitle}</p>
+          <div class="flex flex-wrap gap-2">
+            ${r.tags
+              .map(
+                (t) =>
+                  `<span class="font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full border border-white/10 bg-white/[0.03] text-slate-300">${t}</span>`
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-slate-400">
+            <span>Keep <code class="text-indigo-200">images/</code> next to <code class="text-indigo-200">index.html</code> with exact case (.JPG/.jpg/.png/.gif).</span>
+            <a href="${DRIVE_FOLDER_URL}" target="_blank" rel="noopener noreferrer" class="text-indigo-200 hover:underline">Drive Folder ↗</a>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            ${slotsHtml}
+          </div>
+        </div>
+
+        <section class="space-y-3">
+          <h3 class="font-mono text-[11px] uppercase tracking-[0.2em] text-indigo-200/85">
+            1. Discussion and Documentation of Workshop Outcomes
+          </h3>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed font-light">${r.sections.outcomes}</p>
+          ${codeHtml}
+        </section>
+
+        <section class="space-y-3 pt-7 border-t border-white/[0.08]">
+          <h3 class="font-mono text-[11px] uppercase tracking-[0.2em] text-indigo-200/85">
+            2. Reflection
+          </h3>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed font-light">${r.sections.reflection}</p>
+        </section>
+
+        <section class="space-y-3 pt-7 border-t border-white/[0.08]">
+          <h3 class="font-mono text-[11px] uppercase tracking-[0.2em] text-indigo-200/85">
+            3. Ideas for Further Development
+          </h3>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed font-light">${r.sections.development}</p>
+        </section>
+
+        <section class="space-y-3 pt-7 border-t border-white/[0.08]">
+          <h3 class="font-mono text-[11px] uppercase tracking-[0.2em] text-indigo-200/85">
+            4. Extended Research
+          </h3>
+          <div class="flex flex-wrap gap-2 pt-1">${linksHtml}</div>
+        </section>
+      `;
+    }
+
+    function openReport(index) {
+      currentReportIndex = (index + reports.length) % reports.length;
+      renderReaderContent();
+      const modal = document.getElementById('readerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('readerBody').scrollTop = 0;
+    }
+
+    function closeReader() {
+      const modal = document.getElementById('readerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function navigateReport(step) {
+      openReport(currentReportIndex + step);
+    }
+
+    function copyCodeSnippet(index) {
+      const code = reports[index].code || '';
+      const textarea = document.createElement('textarea');
+      textarea.value = code;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Processing code copied');
+      } catch (err) {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    document.getElementById('readerModal').addEventListener('click', (e) => {
+      if (e.target.id === 'readerModal') closeReader();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const lightboxOpen = !document.getElementById('lightboxModal').classList.contains('hidden');
+      const guideOpen = !document.getElementById('guideModal').classList.contains('hidden');
+      const readerOpen = !document.getElementById('readerModal').classList.contains('hidden');
+
+      if (e.key === 'Escape') {
+        if (lightboxOpen) closeLightbox();
+        else if (guideOpen) closeGuideModal();
+        else if (readerOpen) closeReader();
+        return;
+      }
+
+      if (readerOpen && !lightboxOpen && !guideOpen) {
+        if (e.key === 'ArrowRight') navigateReport(1);
+        else if (e.key === 'ArrowLeft') navigateReport(-1);
+      }
+    });
+
+    renderNavigation();
+    renderGrid();
+  </script>
+</body>
+</html>
